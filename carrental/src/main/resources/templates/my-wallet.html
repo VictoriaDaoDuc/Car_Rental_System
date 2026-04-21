@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Wallet</title>
+    <style>
+
+        :root {
+            --bg: #ffffff;
+            --surface: #f9fafb;
+            --border: #e5e7eb;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #28a745;
+            --danger: #dc3545;
+            --radius: 10px;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--surface);
+            color: var(--text);
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .balance-section {
+            text-align: center;
+            background: var(--bg);
+            padding: 20px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .balance-section h2 {
+            font-size: 1.2rem;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .balance-section p {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .actions {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .actions button {
+            padding: 10px 18px;
+            margin: 0 8px;
+            border: none;
+            border-radius: var(--radius);
+            background: var(--primary);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .actions button:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Search Form */
+        .search-form {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .search-form label {
+            margin: 0 8px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .search-form input {
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin: 0 8px;
+        }
+
+        .search-form button {
+            padding: 8px 14px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .search-form button:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Table */
+        .datagrid {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: var(--bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .datagrid th, .datagrid td {
+            border: 1px solid var(--border);
+            padding: 12px;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        .datagrid th {
+            background: var(--surface);
+            font-weight: 600;
+        }
+
+        .datagrid tbody tr:hover {
+            background: var(--surface);
+        }
+
+        /* Dialog */
+        dialog {
+            border: none;
+            border-radius: var(--radius);
+            padding: 20px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        }
+
+        dialog h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        dialog p {
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        dialog select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .dialog-actions button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .dialog-actions button[type="submit"] {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .dialog-actions button[type="submit"]:hover {
+            background: var(--primary-hover);
+        }
+
+        .dialog-actions button[type="button"] {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .dialog-actions button[type="button"]:hover {
+            background: var(--surface);
+
+    </style>
+</head>
+<body>
+
+<h1>My Wallet</h1>
+<div class="balance-section">
+    <h2>Your current balance</h2>
+    <p th:text="${#numbers.formatDecimal(walletBalance, 0, 'COMMA', 2, 'POINT')} + ' USD'">36 USD</p>
+</div>
+
+<div class="actions">
+    <button onclick="document.getElementById('withdrawDialog').showModal()">Withdraw</button>
+    <button onclick="document.getElementById('topUpDialog').showModal()">Top-up</button>
+</div>
+
+<hr/>
+<h2>Transaction</h2>
+
+<form th:action="@{/my-wallet}" method="get" class="search-form">
+    <div>
+        <label for="from">From:</label>
+        <input type="date" id="from" name="from" th:value="${from}"/>
+
+        <label for="to">To:</label>
+        <input type="date" id="to" name="to" th:value="${to}"/>
+
+        <button type="submit">Search</button>
+    </div>
+</form>
+
+<table class="datagrid">
+    <thead>
+    <tr>
+        <th>No.</th>
+        <th>Amount</th>
+        <th>Type</th>
+        <th>Car/Booking No.</th>
+        <th>Date</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="transaction, i : ${transactionList}">
+        <td th:text="${i.index + 1}">1</td>
+        <td th:text="${#numbers.formatDecimal(transaction.amount, 0, 'COMMA', 2, 'POINT')}">100.000</td>
+        <td th:text="${transaction.transactionType}">RENTAL_FEE</td>
+        <td th:text="${transaction.carName} + ' (' + ${transaction.bookingNo} + ')'">Toyota Vios (B123)</td>
+        <td th:text="${#temporals.format(transaction.createdAt, 'dd-MM-yyyy HH:mm')}">2025-11-26 17:00</td>
+    </tr>
+    <tr th:if="${transactionList.isEmpty()}">
+        <td colspan="5">No transactions in this time.</td>
+    </tr>
+    </tbody>
+</table>
+<dialog id="topUpDialog">
+    <h3>Top-up</h3>
+    <p>Your current balance is <strong
+            th:text="${#numbers.formatDecimal(walletBalance, 0, 'COMMA', 2, 'POINT')} + ' USD'">[Current balance]
+        USD</strong>. Please select the amount to top-up from your wallet</p>
+
+    <form th:action="@{/my-wallet/top-up}" method="post">
+        <select id="topUpAmount" name="amount" required>
+            <option value="200">2,000 USD</option>
+            <option value="500">5,000 USD</option>
+            <option value="1000">10,000 USD</option>
+        </select>
+
+        <div class="dialog-actions">
+            <button type="submit">OK</button>
+            <button type="button" onclick="document.getElementById('topUpDialog').close()">Cancel</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="withdrawDialog">
+    <h3>Withdraw</h3>
+    <p>Your current balance is <strong
+            th:text="${#numbers.formatDecimal(walletBalance, 0, 'COMMA', 2, 'POINT')} + ' USD'">[Current balance]
+        USD</strong>. Please select the amount to withdraw from your wallet</p>
+
+    <form th:action="@{/my-wallet/withdraw}" method="post">
+        <select id="withdrawAmount" name="amount" required>
+            <option value="200">2,000 USD</option>
+            <option value="500">5,000 USD</option>
+            <option value="1000">10,000 USD</option>
+            <option value="ALL_BALANCE">All balance</option>
+        </select>
+
+        <div class="dialog-actions">
+            <button type="submit">OK</button>
+            <button type="button" onclick="document.getElementById('withdrawDialog').close()">Cancel
+            </button>
+        </div>
+    </form>
+</dialog>
+
+
+</body>
+</html>

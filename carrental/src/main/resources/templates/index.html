@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Index</title>
+</head>
+<body>
+hello darkness my old friend
+<a href="#" onclick="confirmLogout()">Logout</a>
+
+<script>
+    function confirmLogout() {
+        if (confirm("Are you sure you want to log out?")) {
+            // Người dùng xác nhận → gửi form logout
+            document.getElementById("logoutForm").submit();
+        }
+        // Nếu cancel → không làm gì cả
+    }
+</script>
+
+<form id="logoutForm" th:action="@{/logout}" method="post" style="display:none;"></form>
+
+</body>
+</html>

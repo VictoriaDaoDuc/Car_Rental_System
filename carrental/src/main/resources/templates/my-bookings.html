@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Bookings</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #f9fafb;
+            --border: #e5e7eb;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --purple: #6f42c1;
+            --radius: 10px;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--surface);
+            margin: 0;
+            padding: 30px;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 960px;
+            margin: auto;
+            background: var(--bg);
+            padding: 25px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+        }
+
+        .section-header {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--primary);
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        select {
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 30%, transparent);
+        }
+
+        /* Booking Item */
+        .booking-item {
+            display: flex;
+            gap: 20px;
+            border: 1px solid var(--border);
+            padding: 16px;
+            margin-bottom: 20px;
+            border-radius: var(--radius);
+            background-color: var(--bg);
+            align-items: flex-start;
+            transition: transform 0.2s ease;
+        }
+
+        .booking-item:hover {
+            transform: translateY(-2px);
+            background-color: var(--surface);
+        }
+
+        .car-image img {
+            width: 160px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .booking-content {
+            display: flex;
+            justify-content: space-between;
+            flex: 1;
+            gap: 20px;
+        }
+
+        .booking-info {
+            flex: 1;
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+
+        .booking-info div {
+            margin-bottom: 6px;
+        }
+
+        .booking-info strong {
+            font-size: 1.1rem;
+            color: var(--text);
+        }
+
+        /* Status Colors */
+        .status-confirmed { color: var(--success); font-weight: 600; }
+        .status-cancelled { color: var(--danger); font-weight: 600; }
+        .status-pending { color: var(--warning); font-weight: 600; }
+        .status-inprogress { color: var(--info); font-weight: 600; }
+        .status-completed { color: var(--purple); font-weight: 600; }
+        .status-default { color: var(--muted); }
+
+        /* Actions */
+        .booking-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .booking-actions button {
+            padding: 8px 14px;
+            border: none;
+            background-color: var(--primary);
+            color: white;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.2s ease;
+        }
+
+        .booking-actions button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Pagination */
+        .pagination {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .pagination button {
+            margin: 0 5px;
+            padding: 8px 14px;
+            border: none;
+            background-color: var(--success);
+            color: white;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .pagination button:hover {
+            background-color: #218838;
+        }
+
+        /* No bookings */
+        .no-bookings {
+            text-align: center;
+            color: var(--muted);
+            font-style: italic;
+            margin-top: 40px;
+        }
+
+    </style>
+</head>
+<body>
+<!-- Include header -->
+<div th:replace="fragments/header :: fragment"></div>
+<div class="container">
+    <div th:if="${success}"
+         style="margin-bottom: 20px; padding: 10px; background-color: #d4edda; color: #155724; border-radius: 4px;">
+        <span th:text="${success}"></span>
+    </div>
+    <div th:if="${error}"
+         style="margin-bottom: 20px; padding: 10px; background-color: #f8d7da; color: #721c24; border-radius: 4px;">
+        <span th:text="${error}"></span>
+    </div>
+
+    <div class="section-header">My Bookings</div>
+
+    <!-- Sorting -->
+    <div class="form-group">
+        <label for="sort">Sort by:</label>
+        <select id="sort" name="sort" onchange="sortBookings()">
+            <option value="createdAt">Created At</option>
+            <option value="status">Status</option>
+        </select>
+    </div>
+
+    <!-- Booking List -->
+    <div th:if="${bookings != null and !bookings.isEmpty()}">
+        <div class="booking-item" th:each="booking : ${bookings}">
+            <div class="car-image">
+                <img th:src="@{/images/default-car.png}" alt="Car Image">
+            </div>
+
+            <div class="booking-content">
+                <div class="booking-info">
+                    <div>
+                        <strong th:text="${booking.cars[0].brand} + ' ' + ${booking.cars[0].model}">Car Name</strong>
+                    </div>
+                    <div>From:
+                        <span th:text="${#temporals.format(booking.startDateTime, 'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+                    <div>To:
+                        <span th:text="${#temporals.format(booking.endDateTime, 'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+                    <div>Base Price:
+                        <span th:text="${booking.cars[0].basePrice} + ' USD'"></span>
+                    </div>
+                    <div>Deposit:
+                        <span th:text="${booking.cars[0].reposit} + ' USD'"></span>
+                    </div>
+                    <div>Booking No:
+                        <span th:text="${booking.bookingNo}"></span>
+                    </div>
+                    <div>Status:
+                        <span th:text="${booking.status}"
+                              th:classappend="${booking.status == 'Confirmed' ? 'status-confirmed' :
+                          booking.status == 'Cancelled' ? 'status-cancelled' :
+                          booking.status == 'Pending deposit' ? 'status-pending' :
+                          booking.status == 'In-progress' ? 'status-inprogress' :
+                          booking.status == 'Completed' ? 'status-completed' : 'status-default'}">
+                        </span>
+                    </div>
+                </div>
+                <div class="booking-actions">
+                    <button type="button" th:onclick="'location.href=\'/customer/my-bookings/' + ${booking.id} + '\''">
+                        View Details
+                    </button>
+
+                    <div th:switch="${booking.status}">
+                        <div th:case="'Confirmed'">
+                            <button type="button" th:onclick="'confirmPickup(' + ${booking.id} + ')'">Confirm Pick-up
+                            </button>
+                            <button type="button" th:onclick="'cancelBooking(' + ${booking.id} + ')'">Cancel</button>
+                        </div>
+                        <div th:case="'Pending deposit'">
+                            <button type="button" th:onclick="'cancelBooking(' + ${booking.id} + ')'">Cancel</button>
+                        </div>
+                        <div th:case="'Stopped'">
+                            <button type="button" th:onclick="'cancelBooking(' + ${booking.id} + ')'">Cancel</button>
+                        </div>
+                        <div th:case="'In-progress'">
+                            <button type="button" th:onclick="'returnCar(' + ${booking.id} + ')'">Return Car</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- No bookings -->
+    <div class="no-bookings" th:if="${bookings == null or bookings.isEmpty()}">
+        You have no bookings yet.
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" th:if="${totalPages > 1}">
+        <button th:if="${currentPage > 1}" th:onclick="'goToPage(' + (${currentPage} - 1) + ')'">Previous</button>
+        <span th:text="'Page ' + ${currentPage} + ' of ' + ${totalPages}"></span>
+        <button th:if="${currentPage < totalPages}" th:onclick="'goToPage(' + (${currentPage} + 1) + ')'">Next</button>
+    </div>
+</div>
+
+<script>
+    function sortBookings() {
+      const sortBy = document.getElementById("sort").value;
+      window.location.href = `/customer/my-bookings?sort=${sortBy}`;
+    }
+
+    function confirmPickup(bookingId) {
+      if (confirm("Confirm that you have picked up the car?")) {
+        window.location.href = `/customer/my-bookings/${bookingId}/pickup`;
+      }
+    }
+
+    function returnCar(bookingId) {
+      if (confirm("Are you returning the car now?")) {
+        window.location.href = `/customer/my-bookings/${bookingId}/return`;
+      }
+    }
+
+    function cancelBooking(bookingId) {
+  console.log("Cancel clicked for booking:", bookingId);
+  if (confirm("Are you sure you want to cancel this booking?")) {
+    window.location.href = `/customer/my-bookings/${bookingId}/cancel`;
+  }
+}
+
+
+    function goToPage(page) {
+      const sortBy = document.getElementById("sort").value;
+      window.location.href = `/customer/my-bookings?page=${page}&sort=${sortBy}`;
+    }
+</script>
+
+</body>
+</html>

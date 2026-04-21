@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>List of Cars</title>
+    <style>
+        :root {
+                --bg: #f8fafc;
+                --card-bg: #ffffff;
+                --text: #0f172a;
+                --muted: #64748b;
+                --primary: #2563eb;
+                --primary-600: #1d4ed8;
+                --secondary: #6b7280;
+                --secondary-600: #575b66;
+                --success: #16a34a;
+                --warning: #f59e0b;
+                --danger: #dc2626;
+                --border: #e5e7eb;
+                --radius: 10px;
+                --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+                --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.12);
+                }
+
+                * { box-sizing: border-box; }
+                html, body { height: 100%; }
+
+                body {
+                font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    margin: 0;
+    padding: 24px;
+    color: var(--text);
+    line-height: 1.5;
+    }
+
+    .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    padding: 24px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    }
+
+    h1 {
+    margin: 0 0 16px;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    }
+
+    .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    }
+
+    .hint {
+    font-size: 13px;
+    color: var(--muted);
+    }
+
+    /* Buttons */
+    .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    border: 1px solid transparent;
+    transition: all .2s ease;
+    cursor: pointer;
+    }
+
+    .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37,99,235,.25);
+    }
+    .btn-primary:hover { background: var(--primary-600); transform: translateY(-1px); }
+    .btn-primary:focus-visible { outline: 3px solid rgba(37,99,235,.3); }
+
+    .btn-secondary {
+    background: #f3f4f6;
+    color: #111827;
+    border-color: var(--border);
+    }
+    .btn-secondary:hover { background: #e5e7eb; }
+
+    /* Grid list: responsive 1–2 columns */
+    .car-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    }
+    @media (min-width: 720px) {
+    .car-list { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Card */
+    .car-item {
+    display: grid;
+    grid-template-columns: 140px 1fr auto;
+    gap: 16px;
+    align-items: start;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    background: #ffffff;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+    }
+    .car-item:hover {
+    box-shadow: var(--shadow-md);
+    border-color: #d1d5db;
+    transform: translateY(-2px);
+    }
+
+    .car-img img {
+    width: 140px;
+    height: 92px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    }
+
+    .car-info h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    }
+    .car-info p {
+    margin: 4px 0;
+    font-size: 14px;
+    color: #334155;
+    }
+
+    /* Badge styles */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .badge.available {
+      background: #ecfdf5;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .badge.booked {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      color: #1e3a8a;
+    }
+
+    .badge.stopped {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+
+    .car-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+    }
+
+    /* Pagination */
+    .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+    }
+    .page-btn {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #111827;
+    transition: all .2s ease;
+    }
+    .page-btn:hover { background: #f3f4f6; }
+    .page-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(37,99,235,.25);
+    }
+
+    /* Empty state */
+    .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    }
+    .empty .icon {
+    width: 64px; height: 64px;
+    margin: 0 auto 12px;
+    border-radius: 14px;
+    background: #f1f5f9;
+    display: grid; place-items: center;
+    border: 1px solid var(--border);
+    }
+
+    /* Dark mode (optional) */
+    @media (prefers-color-scheme: dark) {
+    :root {
+    --bg: #0b1220;
+    --card-bg: #0f172a;
+    --text: #e5e7eb;
+    --muted: #94a3b8;
+    --border: #1f2937;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+    --shadow-md: 0 10px 30px rgba(0,0,0,.45);
+    }
+    .btn-secondary { background: #111827; color: #e5e7eb; border-color: var(--border); }
+    .car-item { background: var(--card-bg); }
+    .car-item { background: var(--card-bg); }
+    .car-info p { color: #cbd5e1; }
+    .empty .icon { background: #0b1220; }
+    }
+        .dot-noti {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 4px;
+  background: #ef4444;
+  border-radius: 50%;
+  vertical-align: middle;
+  box-shadow: 0 0 0 2px rgba(239,68,68,.15);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.6; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+    </style>
+</head>
+<body>
+<!-- Include header -->
+<div th:replace="fragments/header :: fragment"></div>
+
+<div class="container">
+    <div th:if="${success}"
+         style="margin-bottom: 20px; padding: 10px; background-color: #d4edda; color: #155724; border-radius: 4px;">
+        <span th:text="${success}"></span>
+    </div>
+    <div th:if="${error}"
+         style="margin-bottom: 20px; padding: 10px; background-color: #f8d7da; color: #721c24; border-radius: 4px;">
+        <span th:text="${error}"></span>
+    </div>
+    <h1>List of Cars</h1>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <div class="toolbar-left">
+            <a class="btn btn-primary" th:href="@{/owner/cars/add}">Add Car</a>
+            <span class="hint" th:text="${#lists.size(cars)} + ' total'">0 total</span>
+        </div>
+    </div>
+
+    <!-- Car list -->
+    <div th:if="${cars != null and !cars.isEmpty()}" class="car-list">
+        <div class="car-item" th:each="car, iStat : ${cars}">
+            <div class="car-img">
+                <img th:src="@{/images/default-car.png}" alt="Car image">
+            </div>
+
+            <div class="car-info">
+                <h3>
+                    <span th:text="${car.brand} + ' ' + ${car.model}">Brand Model</span>
+                    <span class="dot-noti" th:if="${notiIds.contains(car.id)}"></span>
+                    <span class="badge"
+                          th:classappend="${car.status == T(com.example.carrental.model.CarStatus).AVAILABLE ? ' available'
+         : (car.status == T(com.example.carrental.model.CarStatus).BOOKED ? ' booked' : ' stopped')}"
+                          th:text="${car.status}">AVAILABLE</span>
+                </h3>
+
+                <p><strong>Location:</strong> <span th:text="${car.address}">Address</span></p>
+                <p>
+                    <strong>Price:</strong>
+                    <span th:text="${car.basePrice}">0</span> USD/day
+                </p>
+            </div>
+
+            <div class="car-actions">
+                <a class="btn btn-primary" th:href="@{/car/{id}(id=${car.id})}">View</a>
+                <a class="btn btn-secondary" th:href="@{/owner/cars/{id}/edit(id=${car.id})}">Edit</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty state -->
+    <div th:if="${cars == null or cars.isEmpty()}" class="empty">
+        <div class="icon">
+            <!-- simple SVG icon -->
+            <svg width="28" height="28" viewBox="0 0 24 24">
+                <path d="M3 16h18M5 8h14l2 4H3l2-4z" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <p>No cars available.</p>
+        <a class="btn btn-primary" th:href="@{/owner/cars/add}">Add your first car</a>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" th:if="${totalPages != null and totalPages > 1}">
+        <button class="page-btn" th:each="page : ${#numbers.sequence(1, totalPages)}"
+                th:text="${page}"
+                th:classappend="${page == currentPage} ? ' active' : ''"
+                th:onclick="'window.location.href=\'' + @{/owner/cars(page=${page})} + '\';'">
+            1
+        </button>
+    </div>
+</div>
+</body>
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", () => {
+        const msg = [[${message}]];
+        if (msg) {
+            alert(msg);
+        }
+    });
+</script>
+
+
+</html>

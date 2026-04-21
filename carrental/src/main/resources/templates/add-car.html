@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Add a car</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --muted: #64748b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --border: #e2e8f0;
+        }
+        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin:0; background: var(--bg); color:#0f172a; }
+        .container { max-width: 960px; margin: 32px auto; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px 32px; }
+        h1 { margin: 0 0 6px; font-size: 24px; }
+        .subnote { color: #334155; background:#f1f5f9; border:1px dashed #cbd5e1; border-radius:10px; padding: 12px 14px; margin: 12px 0 20px; line-height: 1.5; }
+
+        /* Stepper */
+        .steps { display:flex; gap: 10px; margin: 18px 0 26px; }
+        .step-pill { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius: 999px; border:1px solid var(--border); color:var(--muted); background:#fff; }
+        .step-pill.active { border-color: var(--primary); color:#0b1a37; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08); }
+        .step-index { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-weight:600; font-size: 13px; background:#e2e8f0; color:#0f172a; }
+        .step-pill.active .step-index { background: var(--primary); color: #fff; }
+        .step-label { font-weight:600; font-size: 14px; }
+
+        /* Panels */
+        .step { display:none; }
+        .step.active { display:block; animation: fadein .18s ease-in; }
+        @keyframes fadein { from{opacity:0; transform: translateY(4px)} to{opacity:1; transform: translateY(0)} }
+
+        /* Form layout */
+        .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .grid-1 { grid-template-columns: 1fr; }
+        .field { display:flex; flex-direction: column; gap: 6px; }
+        label { font-weight:600; }
+        .hint { font-size:12px; color: var(--muted); }
+        input[type="text"], input[type="number"], select {
+            border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:14px;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            outline:none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .inline-options { display:flex; gap:12px; flex-wrap:wrap; }
+        .chip { border:1px solid var(--border); border-radius:999px; padding:8px 12px; cursor:pointer; user-select:none; display:inline-flex; align-items:center; gap:8px; }
+        .chip input { position:absolute; opacity:0; pointer-events:none; }
+        .chip.active { border-color: var(--primary); background: rgba(37, 99, 235, .06); color:#0b1a37; }
+        @supports(selector(:has(*))) {
+          .chip:has(input:checked) { border-color: var(--primary); background: rgba(37, 99, 235, .06); color:#0b1a37; }
+        }
+        .actions { display:flex; justify-content: space-between; margin-top: 20px; }
+        .btn { padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:#fff; cursor:pointer; }
+        .btn-primary { background: var(--primary); color:#fff; border-color: var(--primary); }
+        .btn-danger { color:#0f172a; }
+        .error-text { color: var(--danger); font-size: 12px; }
+        .hidden { display:none; }
+        @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<!-- Include header -->
+<div th:replace="fragments/header :: fragment"></div>
+<div class="container">
+    <h1>Add a car</h1>
+    <div class="subnote">
+        <strong>Note:</strong> Please check your information carefully, you'll not be able to change
+        the basic details of your car, which is based on the registration information.
+    </div>
+
+    <!-- Stepper -->
+    <div class="steps" role="tablist" aria-label="Add car steps">
+        <div class="step-pill active" data-step="1">
+            <div class="step-index">1</div>
+            <div class="step-label">Basic</div>
+        </div>
+        <div class="step-pill" data-step="2">
+            <div class="step-index">2</div>
+            <div class="step-label">Details</div>
+        </div>
+        <div class="step-pill" data-step="3">
+            <div class="step-index">3</div>
+            <div class="step-label">Pricing</div>
+        </div>
+        <div class="step-pill" data-step="4">
+            <div class="step-index">4</div>
+            <div class="step-label">Finish</div>
+        </div>
+    </div>
+
+    <!-- One form for all steps -->
+    <form th:action="@{/owner/cars/add}" th:object="${carForm}" method="post">
+
+        <!-- STEP 1: BASIC -->
+        <section class="step active" id="step-1">
+            <div class="grid">
+                <!-- License plate -->
+                <div class="field">
+                    <label for="licensePlate">License plate <span class="error-text">*</span></label>
+                    <input id="licensePlate" type="text" th:field="*{licensePlate}" placeholder="VD: 30F-123.45"
+                           required maxlength="20" style="text-transform:uppercase">
+                    <small class="hint">Ex: 30F-123.45</small>
+                    <div class="error-text hidden" id="err-license">License plate is required</div>
+                    <div class="error-text" th:if="${#fields.hasErrors('licensePlate')}"
+                         th:errors="*{licensePlate}"></div>
+                </div>
+
+                <!-- Color -->
+                <select id="color" th:field="*{color}" required>
+                    <option value="" disabled selected>-- Select color --</option>
+                    <option value="White">White</option>
+                    <option value="Black">Black</option>
+                    <option value="Silver">Silver</option>
+                    <option value="Gray">Gray</option>
+                    <option value="Blue">Blue</option>
+                    <option value="Red">Red</option>
+                    <option value="Green">Green</option>
+                    <option value="Yellow">Yellow</option>
+                    <option value="Brown">Brown</option>
+                    <option value="Orange">Orange</option>
+                </select>
+
+                <!-- Brand -->
+                <div class="field">
+                    <label for="brand">Brand name <span class="error-text">*</span></label>
+                    <input id="brand" type="text" th:field="*{brand}" placeholder="VD: Toyota" required maxlength="50">
+                    <div class="error-text hidden" id="err-brand">Brand is required</div>
+                    <div class="error-text" th:if="${#fields.hasErrors('brand')}" th:errors="*{brand}"></div>
+                </div>
+
+                <!-- Model -->
+                <div class="field">
+                    <label for="model">Model <span class="error-text">*</span></label>
+                    <input id="model" type="text" th:field="*{model}" placeholder="VD: Vios" required maxlength="50">
+                    <div class="error-text hidden" id="err-model">Model is required</div>
+                    <div class="error-text" th:if="${#fields.hasErrors('model')}" th:errors="*{model}"></div>
+                </div>
+
+                <!-- Production year -->
+                <div class="field">
+                    <label for="productionYear">Production year <span class="error-text">*</span></label>
+                    <input id="productionYear" type="number" min="1990" step="1" th:field="*{productionYear}">
+                    <div class="error-text hidden" id="err-year">Enter a valid year</div>
+                    <div class="error-text" th:if="${#fields.hasErrors('productionYear')}"
+                         th:errors="*{productionYear}"></div>
+                </div>
+
+                <!-- No. of seats -->
+                <div class="field">
+                    <label for="numberOfSeats">No. of seats <span class="error-text">*</span></label>
+                    <input id="numberOfSeats" type="number" th:field="*{numberOfSeats}" min="2" max="60" required
+                           placeholder="VD: 5">
+                    <div class="error-text hidden" id="err-seats">Seats must be between 2 and 60</div>
+                    <div class="error-text" th:if="${#fields.hasErrors('numberOfSeats')}"
+                         th:errors="*{numberOfSeats}"></div>
+                </div>
+
+                <!-- Transmission -->
+                <div class="field grid-1">
+                    <label>Transmission <span class="error-text">*</span></label>
+                    <div class="inline-options" id="transmissionGroup">
+                        <label class="chip" data-for="transmission-automatic">
+                            <input type="radio" name="transmissionType" id="transmission-automatic" value="Automatic"
+                                   th:checked="${carForm != null and carForm.transmissionType == 'Automatic'}">
+                            Automatic
+                        </label>
+                        <label class="chip" data-for="transmission-manual">
+                            <input type="radio" name="transmissionType" id="transmission-manual" value="Manual"
+                                   th:checked="${carForm != null and carForm.transmissionType == 'Manual'}">
+                            Manual
+                        </label>
+                    </div>
+                    <div class="error-text hidden" id="err-transmission">Please select transmission</div>
+                    <div class="error-text" th:if="${#fields.hasErrors('transmissionType')}"
+                         th:errors="*{transmissionType}"></div>
+                </div>
+
+                <!-- Fuel -->
+                <div class="field grid-1">
+                    <label>Fuel <span class="error-text">*</span></label>
+                    <div class="inline-options" id="fuelGroup">
+                        <label class="chip" data-for="fuel-gasoline">
+                            <input type="radio" name="fuelType" id="fuel-gasoline" value="Gasoline"
+                                   th:checked="${carForm != null and carForm.fuelType == 'Gasoline'}">
+                            Gasoline
+                        </label>
+                        <label class="chip" data-for="fuel-diesel">
+                            <input type="radio" name="fuelType" id="fuel-diesel" value="Diesel"
+                                   th:checked="${carForm != null and carForm.fuelType == 'Diesel'}">
+                            Diesel
+                        </label>
+                    </div>
+                    <div class="error-text hidden" id="err-fuel">Please select fuel type</div>
+                    <div class="error-text" th:if="${#fields.hasErrors('fuelType')}" th:errors="*{fuelType}"></div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn btn-danger" onclick="cancelFlow()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="onNextStep1()">Next</button>
+            </div>
+        </section>
+
+        <!-- STEP 2: Details -->
+        <section class="step" id="step-2" aria-hidden="true">
+            <h2 style="margin-top:0">Details</h2>
+
+            <div class="grid">
+                <div class="field">
+                    <label for="mileage">Mileage <span class="error-text">*</span></label>
+                    <input id="mileage" type="number" min="0" step="0.1" th:field="*{mileage}" placeholder="e.g. 45000">
+                    <small class="hint">Total kilometers driven</small>
+                    <div class="error-text hidden" id="err-mileage">Mileage must be a non-negative number</div>
+                    <div class="error-text" th:if="${#fields.hasErrors('mileage')}" th:errors="*{mileage}"></div>
+                </div>
+
+                <div class="field">
+                    <label for="fuelConsumption">Fuel consumption <span class="error-text">*</span></label>
+                    <input id="fuelConsumption" type="number" min="0" step="0.1" th:field="*{fuelConsumption}"
+                           placeholder="e.g. 6.5">
+                    <small class="hint">Unit: liter/100km</small>
+                    <div class="error-text hidden" id="err-fuelConsumption">Fuel consumption must be a non-negative
+                        number
+                    </div>
+                    <div class="error-text" th:if="${#fields.hasErrors('fuelConsumption')}"
+                         th:errors="*{fuelConsumption}"></div>
+                </div>
+
+                <div class="field">
+                    <label for="addrCity">City/Province</label>
+                    <input id="addrCity" type="text" placeholder="e.g. Hanoi">
+                </div>
+                <div class="field">
+                    <label for="addrDistrict">District</label>
+                    <input id="addrDistrict" type="text" placeholder="e.g. Cau Giay">
+                </div>
+                <div class="field">
+                    <label for="addrWard">Ward</label>
+                    <input id="addrWard" type="text" placeholder="e.g. Dich Vong">
+                </div>
+                <div class="field">
+                    <label for="addrStreet">House number, Street</label>
+                    <input id="addrStreet" type="text" placeholder="e.g. 123 Tran Quoc Hoan">
+                </div>
+
+                <input type="hidden" id="address" th:field="*{address}">
+
+                <div class="field grid-1">
+                    <label for="description">Description</label>
+                    <textarea id="description" rows="4" th:field="*{description}"
+                              placeholder="Describe your car..."></textarea>
+                </div>
+
+                <div class="grid-1">
+                    <h3 style="margin: 14px 0 6px;">Additional functions</h3>
+                    <div class="inline-options" id="functionsGroup">
+                        <label class="chip"><input type="checkbox" value="Bluetooth"><span
+                                class="chip-text">Bluetooth</span></label>
+                        <label class="chip"><input type="checkbox" value="GPS"><span
+                                class="chip-text">GPS</span></label>
+                        <label class="chip"><input type="checkbox" value="Camera"><span class="chip-text">Camera</span></label>
+                        <label class="chip"><input type="checkbox" value="Sun roof"><span
+                                class="chip-text">Sun roof</span></label>
+                        <label class="chip"><input type="checkbox" value="Child lock"><span
+                                class="chip-text">Child lock</span></label>
+                        <label class="chip"><input type="checkbox" value="Child seat"><span
+                                class="chip-text">Child seat</span></label>
+                        <label class="chip"><input type="checkbox" value="DVD"><span
+                                class="chip-text">DVD</span></label>
+                        <label class="chip"><input type="checkbox" value="USB"><span
+                                class="chip-text">USB</span></label>
+                    </div>
+                    <input type="hidden" id="additionalFunctions" th:field="*{additionalFunctions}">
+                    <small class="hint">Selected functions will be saved as a comma-separated string</small>
+                </div>
+
+                <input type="hidden" id="images" th:field="*{images}" value="/images/default-car.png">
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn" onclick="goToStep(1)">Back</button>
+                <button type="button" class="btn btn-primary" onclick="onNextStep2()">Next</button>
+            </div>
+        </section>
+
+        <!-- STEP 3: Pricing -->
+        <section class="step" id="step-3" aria-hidden="true">
+            <h2 style="margin-top:0">Pricing</h2>
+
+            <div class="grid">
+                <!-- Base price -->
+                <div class="field">
+                    <label for="basePrice">Base price <span class="error-text">*</span></label>
+                    <input id="basePrice" type="number" min="0" step="1" th:field="*{basePrice}"
+                           placeholder="e.g. 500000">
+                    <small class="hint">Unit: USD/Day</small>
+                    <div class="error-text hidden" id="err-basePrice">Base price must be a positive number</div>
+                    <div class="error-text" th:if="${#fields.hasErrors('basePrice')}" th:errors="*{basePrice}"></div>
+                </div>
+
+                <!-- Reposit (deposit) -->
+                <div class="field">
+                    <label for="reposit">Reposit</label>
+                    <input id="reposit" type="number" min="0" step="1" th:field="*{reposit}"
+                           placeholder="e.g. 1000000">
+                    <small class="hint">Unit: USD</small>
+                    <div class="error-text hidden" id="err-reposit">Reposit must be a non-negative number</div>
+                    <div class="error-text" th:if="${#fields.hasErrors('reposit')}" th:errors="*{reposit}"></div>
+                </div>
+            </div>
+
+            <!-- Terms of use -->
+            <div class="grid-1">
+                <h3 style="margin: 14px 0 6px;">Terms of use</h3>
+                <div class="inline-options" id="termsGroup">
+                    <label class="chip"><input type="checkbox" value="No smoking"> No smoking</label>
+                    <label class="chip"><input type="checkbox" value="No pet"> No pet</label>
+                    <label class="chip"><input type="checkbox" value="No food in car"> No food in car</label>
+                    <label class="chip">
+                        <input type="checkbox" value="Other" id="termOtherToggle"> Other
+                    </label>
+                </div>
+
+                <!-- Optional text field for "Other" -->
+                <div class="field" id="otherTermField" style="margin-top:10px; display:none;">
+                    <label for="otherTerm">Other term</label>
+                    <input id="otherTerm" type="text" placeholder="Specify other term...">
+                </div>
+
+                <!-- Hidden field to bind to Car.termsOfUse -->
+                <input type="hidden" id="termsOfUse" th:field="*{termsOfUse}">
+                <small class="hint">Selected terms will be saved as a comma-separated string</small>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn" onclick="goToStep(2)">Back</button>
+                <button type="button" class="btn btn-primary" onclick="onNextStep3()">Next</button>
+            </div>
+        </section>
+
+
+        <!-- STEP 4: placeholder -->
+        <section class="step" id="step-4" aria-hidden="true">
+            <h2 style="margin-top:0">Finish</h2>
+            <p class="hint">Review your details and click <strong>Submit</strong> to create the car.</p>
+
+            <!-- Final actions -->
+            <div class="actions">
+                <button type="button" class="btn" onclick="goToStep(3)">Back</button>
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+        </section>
+    </form>
+</div>
+
+<script>
+    // Toggle step UI
+    function goToStep(stepNumber) {
+        const steps = document.querySelectorAll('.step');
+        const pills = document.querySelectorAll('.step-pill');
+
+        steps.forEach((step, idx) => {
+            const active = (idx === stepNumber - 1);
+            step.classList.toggle('active', active);
+            step.setAttribute('aria-hidden', active ? 'false' : 'true');
+            if (active) {
+                window.scrollTo({ top: step.offsetTop - 20, behavior: 'smooth' });
+            }
+        });
+
+        pills.forEach((pill, idx) => {
+            pill.classList.toggle('active', idx === stepNumber - 1);
+        });
+    }
+
+    // Cancel flow
+    function cancelFlow() {
+        if (confirm('Discard this flow and go back?')) {
+            history.back();
+        }
+    }
+
+
+    function initChips(groupSelector) {
+        const group = document.querySelector(groupSelector);
+        if (!group) return;
+        const labels = group.querySelectorAll('.chip');
+        labels.forEach(label => {
+            label.addEventListener('click', () => {
+                labels.forEach(l => l.classList.remove('active'));
+                label.classList.add('active');
+                const inputId = label.getAttribute('data-for');
+                const input = document.getElementById(inputId);
+                if (input) input.checked = true;
+            });
+        });
+
+
+        const checked = group.querySelector('input:checked');
+        if (checked) {
+            const restore = group.querySelector(`.chip[data-for="${checked.id}"]`);
+            if (restore) restore.classList.add('active');
+        }
+    }
+
+    // Validate Step 1
+    function validateStep1() {
+        let ok = true;
+
+        // Required text/select
+        function req(id, errId) {
+            const el = document.getElementById(id);
+            const err = document.getElementById(errId);
+            const valid = el && el.value && el.value.trim().length > 0;
+            if (!valid) ok = false;
+            if (err) err.classList.toggle('hidden', valid);
+        }
+
+        // License plate (required)
+        req('licensePlate', 'err-license');
+
+        // Color
+        req('color', 'err-color');
+
+        // Brand & Model
+        req('brand', 'err-brand');
+        req('model', 'err-model');
+
+        // Production year range
+        const yearEl = document.getElementById('productionYear');
+        const yearErr = document.getElementById('err-year');
+        if (yearEl) {
+            const year = parseInt(yearEl.value, 10);
+            const nowYear = new Date().getFullYear();
+            const validYear = !isNaN(year) && year >= 1990 && year <= nowYear;
+            if (!validYear) ok = false;
+            if (yearErr) yearErr.classList.toggle('hidden', validYear);
+        }
+
+        // Seats 2..60
+        const seatsEl = document.getElementById('numberOfSeats');
+        const seatsErr = document.getElementById('err-seats');
+        if (seatsEl) {
+            const seats = parseInt(seatsEl.value, 10);
+            const validSeats = !isNaN(seats) && seats >= 2 && seats <= 60;
+            if (!validSeats) ok = false;
+            if (seatsErr) seatsErr.classList.toggle('hidden', validSeats);
+        }
+
+        // Transmission required
+        const tChecked = document.querySelector('#transmissionGroup input[type="radio"]:checked');
+        const tErr = document.getElementById('err-transmission');
+        const tValid = !!tChecked;
+        if (!tValid) ok = false;
+        if (tErr) tErr.classList.toggle('hidden', tValid);
+
+        // Fuel required
+        const fChecked = document.querySelector('#fuelGroup input[type="radio"]:checked');
+        const fErr = document.getElementById('err-fuel');
+        const fValid = !!fChecked;
+        if (!fValid) ok = false;
+        if (fErr) fErr.classList.toggle('hidden', fValid);
+
+        // Uppercase license plate for consistency
+        const lp = document.getElementById('licensePlate');
+        if (lp) lp.value = lp.value.toUpperCase();
+
+        return ok;
+    }
+
+    function onNextStep1() {
+        if (validateStep1()) goToStep(2);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initChips('#transmissionGroup');
+        initChips('#fuelGroup');
+        initFunctionChips()
+
+        document.querySelectorAll('.step-pill').forEach(p => {
+            p.addEventListener('click', () => {
+                const step = parseInt(p.dataset.step, 10);
+                goToStep(step);
+            });
+        });
+    });
+    function composeAddress() {
+    const city = (document.getElementById('addrCity')?.value || '').trim();
+    const district = (document.getElementById('addrDistrict')?.value || '').trim();
+    const ward = (document.getElementById('addrWard')?.value || '').trim();
+    const street = (document.getElementById('addrStreet')?.value || '').trim();
+    const parts = [street, ward, district, city].filter(s => s.length > 0);
+    const joined = parts.join(', ');
+    const hidden = document.getElementById('address');
+    if (hidden) hidden.value = joined;
+}
+
+function composeFunctionsCSV() {
+    const group = document.getElementById('functionsGroup');
+    if (!group) return;
+    const selected = Array.from(group.querySelectorAll('input[type="checkbox"]:checked'))
+        .map(chk => chk.value.trim())
+        .filter(v => v.length > 0);
+    const csv = selected.join(', ');
+    const hidden = document.getElementById('additionalFunctions');
+    if (hidden) hidden.value = csv;
+}
+
+function validateStep2() {
+    let ok = true;
+
+    const mileageEl = document.getElementById('mileage');
+    const mileageErr = document.getElementById('err-mileage');
+    if (mileageEl) {
+        const val = parseFloat(mileageEl.value);
+        const valid = !isNaN(val) && val >= 0;
+        if (!valid) ok = false;
+        if (mileageErr) mileageErr.classList.toggle('hidden', valid);
+    }
+
+    const fcEl = document.getElementById('fuelConsumption');
+    const fcErr = document.getElementById('err-fuelConsumption');
+    if (fcEl) {
+        const val = parseFloat(fcEl.value);
+        const valid = !isNaN(val) && val >= 0;
+        if (!valid) ok = false;
+        if (fcErr) fcErr.classList.toggle('hidden', valid);
+    }
+
+    composeAddress();
+    composeFunctionsCSV();
+
+    const imgEl = document.getElementById('images');
+    if (imgEl && (!imgEl.value || imgEl.value.trim().length === 0)) {
+        imgEl.value = '/images/default-car.png';
+    }
+
+    return ok;
+}
+
+function initFunctionChips() {
+  const group = document.getElementById('functionsGroup');
+  if (!group) return;
+  const chips = group.querySelectorAll('.chip');
+  chips.forEach(chip => {
+    const input = chip.querySelector('input[type="checkbox"]');
+    if (!input) return;
+    chip.classList.toggle('active', input.checked);
+    input.addEventListener('change', () => {
+      chip.classList.toggle('active', input.checked);
+      composeFunctionsCSV();
+    });
+  });
+  const hiddenCSV = document.getElementById('additionalFunctions');
+  if (hiddenCSV && hiddenCSV.value) {
+    const set = new Set(hiddenCSV.value.split(',').map(s => s.trim()).filter(Boolean));
+    chips.forEach(chip => {
+      const input = chip.querySelector('input[type="checkbox"]');
+      if (set.has(input.value)) {
+        input.checked = true;
+        chip.classList.add('active');
+      }
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initFunctionChips();
+});
+
+function onNextStep2() {
+    if (validateStep2()) {
+        goToStep(3);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const hiddenCSV = document.getElementById('additionalFunctions');
+    const group = document.getElementById('functionsGroup');
+    if (hiddenCSV && group && hiddenCSV.value) {
+        const set = new Set(hiddenCSV.value.split(',').map(s => s.trim()).filter(s => s.length > 0));
+        group.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+            if (set.has(chk.value)) chk.checked = true;
+        });
+    }
+});
+function composeTermsCSV() {
+    const group = document.getElementById('termsGroup');
+    if (!group) return;
+
+    const selected = Array.from(group.querySelectorAll('input[type="checkbox"]:checked'))
+        .map(chk => chk.value.trim())
+        .filter(v => v.length > 0 && v !== 'Other');
+
+    const otherToggle = document.getElementById('termOtherToggle');
+    const otherInput = document.getElementById('otherTerm');
+
+    if (otherToggle?.checked && otherInput?.value.trim()) {
+        selected.push(otherInput.value.trim());
+    }
+
+    const csv = selected.join(', ');
+    const hidden = document.getElementById('termsOfUse');
+    if (hidden) hidden.value = csv;
+}
+
+function validateStep3() {
+    let ok = true;
+
+    // Base price: must be > 0
+    const priceEl = document.getElementById('basePrice');
+    const priceErr = document.getElementById('err-basePrice');
+    if (priceEl) {
+        const val = parseFloat(priceEl.value);
+        const valid = !isNaN(val) && val > 0;
+        if (!valid) ok = false;
+        if (priceErr) priceErr.classList.toggle('hidden', valid);
+    }
+
+    // Reposit: optional, but if provided must be >= 0
+    const repoEl = document.getElementById('reposit');
+    const repoErr = document.getElementById('err-reposit');
+    if (repoEl && repoEl.value.trim().length > 0) {
+        const val = parseFloat(repoEl.value);
+        const valid = !isNaN(val) && val >= 0;
+        if (!valid) ok = false;
+        if (repoErr) repoErr.classList.toggle('hidden', valid);
+    } else {
+        if (repoErr) repoErr.classList.add('hidden');
+    }
+
+    composeTermsCSV();
+    return ok;
+}
+
+function onNextStep3() {
+    if (validateStep3()) {
+        goToStep(4);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const otherToggle = document.getElementById('termOtherToggle');
+    const otherField = document.getElementById('otherTermField');
+    if (otherToggle && otherField) {
+        otherToggle.addEventListener('change', () => {
+            otherField.style.display = otherToggle.checked ? 'block' : 'none';
+        });
+    }
+
+    const hiddenCSV = document.getElementById('termsOfUse');
+    const group = document.getElementById('termsGroup');
+    if (hiddenCSV && group && hiddenCSV.value) {
+        const set = new Set(hiddenCSV.value.split(',').map(s => s.trim()).filter(s => s.length > 0));
+        group.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+            if (set.has(chk.value)) chk.checked = true;
+        });
+
+        const otherInput = document.getElementById('otherTerm');
+        if (otherInput) {
+            const known = new Set(['No smoking', 'No pet', 'No food in car']);
+            const others = Array.from(set).filter(v => !known.has(v));
+            if (others.length > 0) {
+                document.getElementById('termOtherToggle').checked = true;
+                otherInput.value = others.join(', ');
+                document.getElementById('otherTermField').style.display = 'block';
+            }
+        }
+    }
+});
+</script>
+
+</body>
+</html>

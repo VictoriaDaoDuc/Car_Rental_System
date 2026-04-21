@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Booking Flow</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f9f9f9;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        .step-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #007bff;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .button-group {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .next-btn {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .cancel-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .confirm-btn {
+            background-color: #28a745;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<!-- Include header -->
+<div th:replace="fragments/header :: fragment"></div>
+<!-- Booking Details Section -->
+<div style="max-width: 900px; margin: auto; margin-bottom: 30px;">
+    <h2>Book a Car</h2>
+    <div style="background-color: #f0f4f8; padding: 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h4>Booking Details</h4>
+            <p><strong>Pickup Location:</strong> <span th:text="${searchForm.address}">—</span></p>
+            <p><strong>Pickup Date & Time:</strong> <span
+                    th:text="${#temporals.format(searchForm.pickupDateTime, 'dd/MM/yyyy HH:mm')}">—</span></p>
+            <p><strong>Return Date & Time:</strong> <span
+                    th:text="${#temporals.format(searchForm.returnDateTime, 'dd/MM/yyyy HH:mm')}">—</span></p>
+        </div>
+        <div>
+            <button type="button" onclick="openChangeDialog()"
+                    style="padding: 10px 20px; background-color: #ffc107; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                Change Details
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div style="display: flex; gap: 30px; margin-bottom: 40px;">
+        <!-- Left Column: Car Information -->
+        <div style="flex: 1;">
+            <h3>Car Information</h3>
+            <img th:src="@{/images/default-car.png}" alt="Car Image"
+                 style="width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 15px;">
+            <p><strong>Name:</strong> <span th:text="${overview.brand} + ' ' + ${overview.model}">Car Name</span></p>
+            <p><strong>Rating:</strong> <span th:text="${overview.rating}">5.0</span> ⭐</p>
+            <p><strong>Rides:</strong> <span th:text="${overview.completedBookings}">0</span></p>
+            <p><strong>Location:</strong> <span th:text="${overview.address}">New York</span></p>
+            <p><strong>Status:</strong> <span th:text="${overview.status}">Available</span></p>
+        </div>
+
+        <!-- Right Column: Booking Summary -->
+        <div style="flex: 1;">
+            <h3>Booking Summary</h3>
+            <p><strong>Booking title:</strong> Rent this car</p>
+            <p><strong>Number of days:</strong> <span th:text="${days}">—</span></p>
+            <p><strong>Price per day:</strong> <span th:text="${car.basePrice} + ' USD'">—</span></p>
+            <p><strong>Total:</strong> <span th:text="${total} + ' USD'">—</span></p>
+            <p><strong>Deposit:</strong> <span th:text="${car.reposit} + ' USD'">—</span></p>
+        </div>
+    </div>
+
+    <form th:action="@{/customer/rent/confirm}" method="post">
+        <input type="hidden" name="carId" th:value="${car.id}"/>
+
+        <!-- Step 1: Booking Information -->
+        <div id="step1" class="step active">
+            <div class="step-title">Step 1: Booking Information</div>
+
+            <!-- Renter Info -->
+            <h4>Renter’s Information</h4>
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input name="renterName" type="text" th:value="${customer.name}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Date of Birth</label>
+                <input name="renterBirthDate" type="date"
+                       th:value="${#temporals.format(customer.dob, 'yyyy-MM-dd')}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input name="renterPhone" type="text" th:value="${customer.phone}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input name="renterEmail" type="email" th:value="${customer.email}" required>
+            </div>
+
+            <div class="form-group">
+                <label>National ID No.</label>
+                <input name="renterNationalId" type="text" th:value="${customer.nationalId}">
+            </div>
+
+            <div class="form-group">
+                <label>Driving License</label>
+                <input name="renterDrivingLicense" type="text" th:value="${customer.drivingLicense}">
+            </div>
+
+            <div class="form-group">
+                <label>Address</label>
+                <input name="renterAddress" type="text" th:value="${customer.address}">
+            </div>
+
+
+            <!-- Driver Info -->
+            <h4 style="margin-top: 40px;">Driver’s Information</h4>
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input name="driverName" type="text" th:value="${customer.name}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Date of Birth</label>
+                <input name="driverBirthDate" type="date"
+                       th:value="${#temporals.format(customer.dob, 'yyyy-MM-dd')}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input name="driverPhone" type="text" th:value="${customer.phone}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input name="driverEmail" type="email" th:value="${customer.email}" required>
+            </div>
+
+            <div class="form-group">
+                <label>National ID No.</label>
+                <input name="driverNationalId" type="text" th:value="${customer.nationalId}">
+            </div>
+
+            <div class="form-group">
+                <label>Driving License</label>
+                <input name="driverDrivingLicense" type="text" th:value="${customer.drivingLicense}">
+            </div>
+
+            <div class="form-group">
+                <label>Address</label>
+                <input name="driverAddress" type="text" th:value="${customer.address}">
+            </div>
+
+
+            <div class="button-group">
+                <button type="button" class="cancel-btn" onclick="cancelBooking()">Cancel</button>
+                <button type="button" class="next-btn" onclick="nextStep()">Next</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Payment -->
+        <div id="step2" class="step">
+            <div class="step-title">Step 2: Payment</div>
+
+            <p>Please select your payment method</p>
+
+            <div class="form-group">
+                <label>
+                    <input type="radio" name="paymentMethod" value="wallet" checked
+                           onchange="updatePaymentInstruction()"> My Wallet
+                </label>
+                <p style="margin-left: 25px;">
+                    Current balance:
+                    <strong id="walletBalance"
+                            th:text="${customer.wallet} + ' USD'"
+                            th:attr="data-balance=${customer.wallet}, data-deposit=${car.reposit}">
+                        —
+                    </strong>
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <input type="radio" name="paymentMethod" value="cash" onchange="updatePaymentInstruction()"> Cash
+                </label>
+                <p style="margin-left: 25px; color: #555;">Our operator will contact you for further instruction</p>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <input type="radio" name="paymentMethod" value="bank_transfer"
+                           onchange="updatePaymentInstruction()"> Bank Transfer
+                </label>
+                <p style="margin-left: 25px; color: #555;">Our operator will contact you for further instruction</p>
+            </div>
+
+            <!-- Instruction when wallet is selected -->
+            <div id="walletInstruction" style="margin-top: 20px; color: #007bff;">
+                The deposit amount will be deducted from your wallet.
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="cancel-btn" onclick="cancelBooking()">Cancel</button>
+                <button type="button" class="next-btn" id="confirmBtn" onclick="nextStep()">Confirm Payment</button>
+            </div>
+        </div>
+
+
+        <!-- Step 3: Finish -->
+        <div id="step3" class="step">
+            <div class="step-title">Step 3: Finish</div>
+
+            <div style="background-color: #e6f7ff; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <p style="font-size: 18px; color: #007bff;">
+                    You've successfully booked <strong th:text="|${car.brand} ${car.model}|">Car Name</strong>
+                    from <strong
+                        th:text="${#temporals.format(searchForm.pickupDateTime, 'dd/MM/yyyy HH:mm')}">Pickup</strong>
+                    to <strong
+                        th:text="${#temporals.format(searchForm.returnDateTime, 'dd/MM/yyyy HH:mm')}">Return</strong>.
+                    Your booking number is: <strong th:text="${bookingNo}">#ABC123</strong>.
+                    <br><br>
+                    Our operator will contact you with further guidance about pickup.
+                </p>
+            </div>
+
+            <div class="button-group" style="justify-content: center;">
+                <a href="/" style="margin-right: 20px; text-decoration: underline; color: #333;">Go to Homepage</a>
+
+                <button type="button" onclick="window.location.href='/'" class="next-btn"
+                        style="margin-right: 20px;">
+                    Book Another Car
+                </button>
+                <button type="submit" class="btn btn-primary">Confirm Booking</button>
+                <button type="button" onclick="window.location.href='/booking/details?bookingNo=[[${bookingNo}]]'"
+                        class="confirm-btn">
+                    View Booking
+                </button>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<script>
+    function nextStep() {
+        const current = document.querySelector('.step.active');
+        const next = current.nextElementSibling;
+        if (next && next.classList.contains('step')) {
+            current.classList.remove('active');
+            next.classList.add('active');
+        }
+    }
+
+    function cancelBooking() {
+        if (confirm("Are you sure you want to cancel this booking?")) {
+            window.location.href = "/";
+        }
+    }
+
+    function updateBookingSummary() {
+        const start = document.querySelector('[name="startDateTime"]')?.value;
+        const end = document.querySelector('[name="endDateTime"]')?.value;
+        const pricePerDay = parseFloat(/*[[${car.basePrice}]]*/ '55');
+
+        if (start && end) {
+            const startDate = new Date(start);
+            const endDate = new Date(end);
+            const diffTime = endDate - startDate;
+            const days = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            document.getElementById("summary-days").textContent = days + " day(s)";
+            document.getElementById("summary-total").textContent = (days * pricePerDay).toFixed(2) + " USD";
+        }
+    }
+
+    document.querySelector('[name="startDateTime"]')?.addEventListener("change", updateBookingSummary);
+    document.querySelector('[name="endDateTime"]')?.addEventListener("change", updateBookingSummary);
+
+    function openChangeDialog() {
+        window.location.href = "/";
+    }
+
+    function updatePaymentInstruction() {
+        const method = document.querySelector('input[name="paymentMethod"]:checked').value;
+        const walletEl = document.getElementById("walletBalance");
+        const confirmBtn = document.getElementById("confirmBtn");
+
+        if (method === "wallet") {
+            const balance = parseFloat(walletEl.dataset.balance);
+            const deposit = parseFloat(walletEl.dataset.deposit);
+
+            if (balance >= deposit) {
+                walletEl.style.color = "green";
+                confirmBtn.disabled = false;
+                confirmBtn.title = "";
+            } else {
+                walletEl.style.color = "red";
+                confirmBtn.disabled = true;
+                confirmBtn.title = "Insufficient wallet balance. Please top-up.";
+            }
+        } else {
+            walletEl.style.color = "#555"; // reset color
+            confirmBtn.disabled = false;
+            confirmBtn.title = "";
+        }
+    }
+    document.addEventListener("DOMContentLoaded", updatePaymentInstruction);
+</script>
+
+</body>
+</html>

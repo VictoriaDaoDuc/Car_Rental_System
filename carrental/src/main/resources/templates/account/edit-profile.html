@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Profile</title>
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+
+:root {
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --muted: #64748b;
+  --danger: #ef4444;
+  --bg: #f8fafc;
+  --border: #e2e8f0;
+  --radius: 12px;
+}
+
+body {
+  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: #0f172a;
+  margin: 0;
+  padding: 24px;
+}
+
+h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: var(--primary);
+  text-align: center;
+}
+
+form {
+  max-width: 600px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 24px 28px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+label {
+  font-weight: 600;
+  font-size: 14px;
+  color: #334155;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="date"] {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 15px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+}
+
+button {
+  padding: 12px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 999px; /* pill style */
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+button[type="submit"] {
+  background: var(--primary);
+  color: #fff;
+}
+button[type="submit"]:hover {
+  background: var(--primary-hover);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+}
+
+button[type="button"] {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid var(--border);
+}
+button[type="button"]:hover {
+  background: #e2e8f0;
+}
+
+div[th\\:if] {
+  font-size: 13px;
+  color: var(--danger);
+  margin-top: -8px;
+}
+
+.success-message {
+  text-align: center;
+  color: green;
+  font-weight: 600;
+  margin-top: 16px;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  form {
+    padding: 20px;
+  }
+}
+
+    </style>
+</head>
+<body>
+<h2>Edit Profile</h2>
+<form th:action="@{/profile/edit}" method="post" th:object="${profileForm}">
+    <input type="hidden" name="userType" th:value="${userType}">
+
+    <label>Name:</label>
+    <input type="text" th:field="*{name}" th:placeholder="${profileForm.name}" required>
+    <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color:red"></div>
+
+    <label>Email:</label>
+    <input type="email" th:field="*{email}" th:placeholder="${profileForm.email}" readonly>
+
+    <label>Phone:</label>
+    <input type="text" th:field="*{phone}" th:placeholder="${profileForm.phone}" required>
+    <div th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}" style="color:red"></div>
+
+    <label>Address:</label>
+    <input type="text" th:field="*{address}" th:placeholder="${profileForm.address}" required>
+    <div th:if="${#fields.hasErrors('address')}" th:errors="*{address}" style="color:red"></div>
+
+    <label>Date of Birth:</label>
+    <input type="date" th:field="*{dob}" required>
+
+    <label>National ID:</label>
+    <input type="text" th:field="*{nationalId}" th:placeholder="${profileForm.nationalId}">
+
+    <label>Driving License:</label>
+    <input type="text" th:field="*{drivingLicense}" th:placeholder="${profileForm.drivingLicense}">
+
+    <button type="submit">Save</button>
+    <button type="button" onclick="window.location.href='/'">Cancel</button>
+</form>
+
+<div th:if="${success}" style="color:green">
+    <p th:text="${success}"></p>
+</div>
+
+
+<div th:if="${success}" style="color:green">
+    <p th:text="${success}"></p>
+</div>
+
+
+<div th:if="${success}" style="color:green">
+    <p th:text="${success}"></p>
+</div>
+</body>
+</html>

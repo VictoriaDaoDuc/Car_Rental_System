@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Car Details</title>
+    <style>
+        /* Import Google Font: Nunito (rounded, friendly) - có thể bỏ nếu không dùng web font */
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+
+        :root {
+          --primary: #2563eb;
+          --primary-hover: #1d4ed8;
+          --muted: #64748b;
+          --danger: #ef4444;
+          --bg: #f8fafc;
+          --border: #e2e8f0;
+          --ring: 0 0 0 3px rgba(37, 99, 235, 0.12);
+
+          /* spacing scale */
+          --space-1: 8px;
+          --space-2: 12px;
+          --space-3: 16px;
+          --space-4: 20px;
+          --space-5: 24px;
+          --space-6: 32px;
+        }
+
+        /* Base */
+        body {
+          font-family: "Nunito", "Segoe UI", "Segoe UI Emoji", "SF Pro Rounded", "Segoe UI Symbol",
+                       system-ui, -apple-system, Roboto, Arial, sans-serif;
+          margin: 0;
+          background: var(--bg);
+          color: #0f172a;
+          padding: var(--space-4); /* cách lề trang tổng thể */
+          line-height: 1.6;        /* chữ thoáng hơn */
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ===== Header ===== */
+        .header {
+          display: flex;
+          gap: var(--space-4);
+          padding: var(--space-5);
+          background: #fff;
+          border: 1px solid var(--border);
+          border-radius: 16px;
+          box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+          flex-wrap: wrap;
+          margin-bottom: var(--space-6);
+        }
+
+        .car-image img {
+          width: 240px;
+          height: auto;
+          border-radius: 14px;
+          object-fit: cover;
+          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+
+        .car-summary h2 {
+          margin: 0 0 var(--space-2);
+          font-size: 2rem;
+          color: var(--primary);
+          letter-spacing: .2px;
+        }
+
+        .car-summary p {
+          margin: var(--space-1) 0;
+          font-size: 1rem;
+          color: var(--muted);
+        }
+
+        /* Pill button */
+        .rent-button {
+          background: var(--primary);
+          color: #fff;
+          border: 1px solid var(--primary);
+          padding: 10px 18px;
+          font-size: 1rem;
+          border-radius: 999px; /* pill */
+          cursor: pointer;
+          transition: background .18s ease, transform .12s ease, box-shadow .18s ease;
+          margin-top: var(--space-2); /* cách trên nút */
+        }
+        .rent-button:hover { background: var(--primary-hover); box-shadow: var(--ring); }
+        .rent-button:active { transform: translateY(0); box-shadow: 0 0 0 2px rgba(37,99,235,.08); }
+
+        /* ===== Tabs (pill style, khoảng cách thoáng) ===== */
+        .tabs {
+          margin: 0 auto var(--space-6);
+          background: #fff;
+          border: 1px solid var(--border);
+          border-radius: 16px;
+          box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+          overflow: hidden;
+        }
+
+        .tab-buttons {
+          display: flex;
+          gap: var(--space-2);
+          padding: var(--space-3);
+          border-bottom: 1px solid var(--border);
+          background: #fff;
+        }
+        .tab-buttons button {
+          flex: 1;
+          padding: 10px 14px;
+          background: #fff;
+          border: 1px solid var(--border);
+          border-radius: 999px; /* pill */
+          cursor: pointer;
+          font-weight: 700;          /* Nunito đẹp với weight 700 */
+          color: var(--muted);
+          transition: background .18s ease, color .18s ease, box-shadow .18s ease, border-color .18s ease;
+        }
+        .tab-buttons button:hover { background: #f1f5f9; }
+        .tab-buttons button.active {
+          background: var(--primary);
+          color: #fff;
+          border-color: var(--primary);
+          box-shadow: var(--ring);
+        }
+
+        .tab-content {
+          display: none;
+          padding: var(--space-5);  /* khoảng cách trong panel */
+        }
+        .tab-content.active {
+          display: block;
+          animation: fadein .18s ease-in;
+        }
+        @keyframes fadein {
+          from { opacity: 0; transform: translateY(4px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Section title (thêm khoảng cách trên/dưới) ===== */
+        .section-title {
+          font-size: 1.15rem;
+          font-weight: 800;                 /* Nunito bold mềm và tròn */
+          margin: var(--space-2) 0 var(--space-3);
+          color: #0f172a;
+        }
+
+        /* ===== Info grid (thẻ bo tròn, khoảng cách đều) ===== */
+        .info-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+          gap: var(--space-3);
+          margin-bottom: var(--space-4);
+        }
+        .info-item {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          padding: var(--space-3);
+          border: 1px solid var(--border);
+          border-radius: 14px;
+          background: #fff;
+        }
+        .info-item label {
+          font-weight: 700;
+          font-size: 14px;
+          color: var(--muted);
+        }
+        .info-item span {
+          font-size: 15px;
+          color: #0f172a;
+        }
+
+        /* ===== Document table (zebra nhẹ, khoảng cách quanh) ===== */
+        .document-table {
+          width: 100%;
+          border-collapse: separate;
+          border-spacing: 0;
+          overflow: hidden;
+          border-radius: 12px;
+          border: 1px solid var(--border);
+          margin-bottom: var(--space-4);
+        }
+        .document-table thead th {
+          background: #f1f5f9;
+          color: #334155;
+          font-weight: 700;
+          text-align: left;
+          padding: var(--space-2) var(--space-3);
+          border-bottom: 1px solid var(--border);
+        }
+        .document-table td {
+          padding: var(--space-2) var(--space-3);
+          border-top: 1px solid var(--border);
+        }
+        .document-table tbody tr:nth-child(odd) td { background: #ffffff; }
+        .document-table tbody tr:nth-child(even) td { background: #f9fbfd; }
+
+        /* ===== Checkbox as pills ===== */
+        .tab-content input[type="checkbox"] {
+          width: 18px;
+          height: 18px;
+          accent-color: var(--primary);
+          flex-shrink: 0;
+        }
+
+        @supports(selector(:has(*))) {
+          .tab-content label:has(> input[type="checkbox"]) {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 999px; /* pill */
+            background: #fff;
+            color: var(--muted);
+            user-select: none;
+            transition: background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+          }
+          .tab-content label:has(> input[type="checkbox"]:checked) {
+            border-color: var(--primary);
+            background: rgba(37, 99, 235, .06);
+            color: #0b1a37;
+            box-shadow: var(--ring);
+          }
+        }
+
+        /* ===== Extra spacing between blocks ===== */
+        #basic .section-title + .info-grid { margin-top: var(--space-2); }
+        #details .section-title + .info-grid { margin-top: var(--space-2); }
+        #terms .section-title + .info-grid { margin-top: var(--space-2); }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 840px) {
+          .header { flex-direction: column; align-items: center; }
+          .car-image img { width: 100%; max-width: 560px; }
+          .car-summary h2 { text-align: center; }
+        }
+        @media (max-width: 640px) {
+          .tab-buttons { flex-direction: column; }
+          .tab-buttons button { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+<!-- Include header -->
+<div th:replace="fragments/header :: fragment"></div>
+<div class="container">
+    <!-- Tổng quan -->
+    <div class="header">
+        <div class="car-image">
+            <img th:src="@{/images/default-car.png}" alt="Car Image">
+        </div>
+        <div class="car-summary">
+            <h2 th:text="${overview.brand} + ' ' + ${overview.model}">Car Name</h2>
+            <p><strong>Rating:</strong> <span th:text="${overview.rating}">5.0</span> <span
+                    class="rating-stars">⭐</span></p>
+            <p><strong>Rides:</strong> <span th:text="${car.bookingList.size()}">0</span></p>
+            <p><strong>Location:</strong> <span th:text="${overview.address}">Hà Nội</span></p>
+            <p><strong>Status:</strong> <span th:text="${overview.status ?: 'Available'}">Available</span></p>
+        </div>
+        <div th:if="${role == 'CUSTOMER' and overview.status != 'BOOKED' and overview.status != 'STOPPED'}">
+            <form th:action="@{/customer/rent}" method="get">
+                <input type="hidden" name="carId" th:value="${overview.id}"/>
+                <button type="submit" class="rent-button">Rent now</button>
+            </form>
+        </div>
+        <div th:if="${showConfirmDeposit and role == 'OWNER'}">
+            <form th:action="@{/owner/cars/{id}/deposit(id=${car.id})}" method="post">
+                <button type="submit"
+                        onclick="return confirm('Please confirm that you have receive the deposit this booking. This will allow the customer to pick-up the car at the agreed date and time.');"
+                        class="rent-button">Confirm Deposit
+                </button>
+            </form>
+        </div>
+        <div th:if="${showConfirmPayment and role == 'OWNER'}">
+            <form th:action="@{/owner/cars/{id}/payment(id=${car.id})}" method="post">
+                <button type="submit"
+                        onclick="return confirm('Please confirm that you have receive the payment for this booking.');"
+                        class="rent-button">Confirm Payment
+                </button>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <div class="tab-buttons">
+            <button class="active" onclick="showTab('basic')">Basic Information</button>
+            <button onclick="showTab('details')">Details</button>
+            <button onclick="showTab('terms')">Terms of Use</button>
+        </div>
+
+        <!-- Tab 1 -->
+        <div id="basic" class="tab-content active">
+            <div class="section-title">Basic Information</div>
+            <div class="info-grid">
+                <div class="info-item"><label>License Plate</label><span th:text="${car.licensePlate}"></span></div>
+                <div class="info-item"><label>Color</label><span th:text="${car.color}"></span></div>
+                <div class="info-item"><label>Brand</label><span th:text="${car.brand}"></span></div>
+                <div class="info-item"><label>Model</label><span th:text="${car.model}"></span></div>
+                <div class="info-item"><label>Production Year</label><span th:text="${car.productionYear}"></span></div>
+                <div class="info-item"><label>No. of Seats</label><span th:text="${car.numberOfSeats}"></span></div>
+                <div class="info-item"><label>Transmission</label><span th:text="${car.transmissionType}"></span></div>
+                <div class="info-item"><label>Fuel</label><span th:text="${car.fuelType}"></span></div>
+            </div>
+
+            <div class="section-title">Documents</div>
+            <table class="document-table">
+                <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Name</th>
+                    <th>Note</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>Registration Paper</td>
+                    <td>—</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Certificate of Inspection</td>
+                    <td>—</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>Insurance</td>
+                    <td>—</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tab 2: Details -->
+        <div id="details" class="tab-content">
+            <div class="section-title">Car Details</div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Mileage</label>
+                    <span th:text="${car.mileage} + ' km'">—</span>
+                </div>
+                <div class="info-item">
+                    <label>Fuel Commission</label>
+                    <span th:text="${car.fuelConsumption} + ' L/100km'">—</span>
+                </div>
+                <div class="info-item">
+                    <label>Address</label>
+                    <span th:text="${car.address}">—</span>
+                </div>
+                <div class="info-item" style="grid-column: span 2;">
+                    <label>Description</label>
+                    <span th:text="${car.description}">—</span>
+                </div>
+            </div>
+
+            <div class="section-title">Additional Functions</div>
+            <div class="info-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div>
+                    <label><input type="checkbox" disabled th:checked="${selectedFunctions.contains('Bluetooth')}">
+                        Bluetooth</label>
+                </div>
+                <div>
+                    <label><input type="checkbox" disabled th:checked="${selectedFunctions.contains('GPS')}">
+                        GPS</label>
+                </div>
+                <div>
+                    <label><input type="checkbox" disabled th:checked="${selectedFunctions.contains('Camera')}"> Camera</label>
+                </div>
+                <div>
+                    <label><input type="checkbox" disabled th:checked="${selectedFunctions.contains('Sun roof')}"> Sun
+                        roof</label>
+                </div>
+                <div>
+                    <label><input type="checkbox" disabled th:checked="${selectedFunctions.contains('Child lock')}">
+                        Child lock</label>
+                </div>
+                <div>
+                    <label><input type="checkbox" disabled th:checked="${selectedFunctions.contains('Child seat')}">
+                        Child seat</label>
+                </div>
+                <div>
+                    <label><input type="checkbox" disabled th:checked="${selectedFunctions.contains('DVD')}">
+                        DVD</label>
+                </div>
+                <div>
+                    <label><input type="checkbox" disabled th:checked="${selectedFunctions.contains('USB')}">
+                        USB</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3 -->
+        <div id="terms" class="tab-content">
+            <div class="section-title">Price Information</div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Base Price per Day</label>
+                    <span th:text="${car.basePrice} + ' VND'">500,000 VND</span>
+                </div>
+                <div class="info-item">
+                    <label>Required Deposit</label>
+                    <span th:text="${car.reposit} + ' VND'">2,000,000 VND</span>
+                </div>
+            </div>
+
+            <div class="section-title">Terms of Use</div>
+            <div class="info-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div><label><input type="checkbox" disabled th:checked="${terms.contains('No smoking')}"> No
+                    smoking</label></div>
+                <div><label><input type="checkbox" disabled th:checked="${terms.contains('No pet')}"> No pet</label>
+                </div>
+                <div><label><input type="checkbox" disabled th:checked="${terms.contains('No food in cars')}"> No food
+                    in cars</label></div>
+                <div><label><input type="checkbox" disabled th:checked="${terms.contains('Other')}"> Other</label></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-buttons button').forEach(btn => btn.classList.remove('active'));
+
+        document.getElementById(tabId).classList.add('active');
+        const index = ['basic', 'details', 'terms'].indexOf(tabId);
+        document.querySelectorAll('.tab-buttons button')[index].classList.add('active');
+    }
+</script>
+
+</body>
+</html>

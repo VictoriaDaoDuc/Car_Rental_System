@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Car</title>
+    <style>
+        :root {
+   --primary: #2563eb;
+   --muted: #64748b;
+   --danger: #ef4444;
+   --bg: #f8fafc;
+   --border: #e2e8f0;
+ }
+
+ body {
+   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+   margin: 0;
+   background: var(--bg);
+   color: #0f172a;
+   padding: 16px;
+ }
+
+ .container {
+   max-width: 960px;
+   margin: 32px auto;
+   background: #fff;
+   border: 1px solid var(--border);
+   border-radius: 12px;
+   padding: 24px 28px 32px;
+ }
+
+ h1 {
+   margin: 0 0 6px;
+   font-size: 24px;
+ }
+
+ /* Stepper */
+ .steps {
+   display: flex;
+   gap: 10px;
+   margin: 18px 0 26px;
+ }
+ .step-pill {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   padding: 10px 14px;
+   border-radius: 999px;
+   border: 1px solid var(--border);
+   color: var(--muted);
+   background: #fff;
+   cursor: pointer;
+ }
+ .step-pill.active {
+   border-color: var(--primary);
+   color: #0b1a37;
+   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+ }
+ .step-index {
+   width: 26px;
+   height: 26px;
+   border-radius: 50%;
+   display: grid;
+   place-items: center;
+   font-weight: 600;
+   font-size: 13px;
+   background: var(--border);
+   color: #0f172a;
+ }
+ .step-pill.active .step-index {
+   background: var(--primary);
+   color: #fff;
+ }
+ .step-label {
+   font-weight: 600;
+   font-size: 14px;
+ }
+
+ /* Panels */
+ .step { display: none; }
+ .step.active {
+   display: block;
+   animation: fadein .18s ease-in;
+ }
+ @keyframes fadein {
+   from { opacity: 0; transform: translateY(4px); }
+   to { opacity: 1; transform: translateY(0); }
+ }
+
+ /* Form layout */
+ .grid {
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+   gap: 16px;
+ }
+ @media (max-width: 720px) {
+   .grid { grid-template-columns: 1fr; }
+ }
+ .field {
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+ }
+ label { font-weight: 600; }
+ .hint { font-size: 12px; color: var(--muted); }
+
+ input[type="text"], input[type="number"], select {
+   border: 1px solid var(--border);
+   border-radius: 10px;
+   padding: 10px 12px;
+   font-size: 14px;
+ }
+ input[type="text"]:focus, input[type="number"]:focus, select:focus {
+   outline: none;
+   border-color: var(--primary);
+   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+ }
+
+ .inline-options {
+   display: flex;
+   gap: 12px;
+   flex-wrap: wrap;
+ }
+
+ .actions {
+   display: flex;
+   justify-content: space-between;
+   margin-top: 20px;
+   gap: 8px;
+ }
+
+ .btn {
+   padding: 10px 14px;
+   border-radius: 10px;
+   border: 1px solid var(--border);
+   background: #fff;
+   cursor: pointer;
+ }
+ .btn-primary {
+   background: var(--primary);
+   color: #fff;
+   border-color: var(--primary);
+ }
+ .btn-danger {
+   background: var(--danger);
+   color: #fff;
+   border-color: var(--danger);
+ }
+
+ .error-text { color: var(--danger); font-size: 12px; }
+ .hidden { display: none; }
+
+ .subnote {
+   color: #334155;
+   background: #f1f5f9;
+   border: 1px dashed #cbd5e1;
+   border-radius: 10px;
+   padding: 12px 14px;
+   margin: 12px 0 20px;
+   line-height: 1.5;
+ }
+/* Inline options + Chip */
+.inline-options {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: var(--muted);
+  transition: all 0.2s ease;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip.active {
+  border-color: var(--primary);
+  background: rgba(37, 99, 235, .06);
+  color: #0b1a37;
+}
+		.car-image img {
+          width: 240px;
+          height: auto;
+          border-radius: 14px;
+          object-fit: cover;
+          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+
+        .car-summary h2 {
+          margin: 0 0 var(--space-2);
+          font-size: 2rem;
+          color: var(--primary);
+          letter-spacing: .2px;
+        }
+
+        .car-summary p {
+          margin: var(--space-1) 0;
+          font-size: 1rem;
+          color: var(--muted);
+        }
+        .header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.header .car-image img {
+  width: 200px;
+  height: auto;
+  border-radius: 8px;
+}
+
+.header .car-summary {
+  flex: 1;
+}
+
+@supports(selector(:has(*))) {
+  .chip:has(input:checked) {
+    border-color: var(--primary);
+    background: rgba(37, 99, 235, .06);
+    color: #0b1a37;
+  }
+}
+    </style>
+</head>
+<body>
+<!-- Include header -->
+<div th:replace="fragments/header :: fragment"></div>
+<div class="container">
+    <div class="header">
+        <div class="car-image">
+            <img th:src="@{/images/default-car.png}" alt="Car Image">
+        </div>
+        <div class="car-summary">
+            <h2 th:text="${carForm.brand} + ' ' + ${carForm.model}">Car Name</h2>
+            <p><strong>Rating:</strong> <span th:text="${star}">5.0</span> <span class="rating-stars">⭐</span></p>
+            <p><strong>Rides:</strong> <span th:text="${bookingSize}">0</span></p>
+            <p><strong>Location:</strong> <span th:text="${carForm.address}">Hà Nội</span></p>
+            <p>
+                <strong>Status:</strong>
+                <span th:if="${carForm.status == T(com.example.carrental.model.CarStatus).BOOKED}"
+                      th:text="${carForm.status}">BOOKED</span>
+            </p>
+            <form th:if="${carForm.status != T(com.example.carrental.model.CarStatus).BOOKED}"
+                  th:action="@{/owner/updateStatus}" method="post">
+                <input type="hidden" name="carId" th:value="${carForm.id}"/>
+                <div>
+                    <form th:if="${carForm.status != T(com.example.carrental.model.CarStatus).BOOKED}"
+                          th:action="@{/owner/updateStatus}" method="post">
+                        <input type="hidden" name="carId" th:value="${carForm.id}"/>
+                        <select name="status"
+                                onchange="if(confirm('Are you sure you want to stop renting this car?')) { this.form.submit(); }">
+                            <option th:value="AVAILABLE"
+                                    th:selected="${carForm.status == T(com.example.carrental.model.CarStatus).AVAILABLE}">
+                                AVAILABLE
+                            </option>
+                            <option th:value="STOPPED"
+                                    th:selected="${carForm.status == T(com.example.carrental.model.CarStatus).STOPPED}">
+                                STOPPED
+                            </option>
+                        </select>
+                    </form>
+                </div>
+            </form>
+        </div>
+<!--        <div th:if="${showConfirmDeposit}">-->
+<!--            <form th:action="@{/owner/cars/{id}/deposit(id=${carForm.id})}" method="post">-->
+<!--                <button type="submit" class="btn btn-primary">Confirm Deposit</button>-->
+<!--            </form>-->
+<!--        </div>-->
+    </div>
+</div>
+</div>
+<div class="container">
+    <h1>Edit Car</h1>
+
+    <!-- Stepper -->
+    <div class="steps" role="tablist" aria-label="Edit car steps">
+        <div class="step-pill active" data-step="1" onclick="showStep(1)">
+            <div class="step-index">1</div>
+            <div class="step-label">Basic</div>
+        </div>
+        <div class="step-pill" data-step="2" onclick="showStep(2)">
+            <div class="step-index">2</div>
+            <div class="step-label">Details</div>
+        </div>
+        <div class="step-pill" data-step="3" onclick="showStep(3)">
+            <div class="step-index">3</div>
+            <div class="step-label">Pricing</div>
+        </div>
+    </div>
+
+    <form th:action="@{/owner/cars/{id}(id=${carForm.id})}" th:object="${carForm}" method="post">
+
+        <!-- STEP 1: BASIC -->
+        <section class="step active" id="step-1">
+            <div class="subnote">
+                <strong>Note:</strong> Please check your information carefully, you'll not be able to change
+                the basic details of your car, which is based on the registration information.
+            </div>
+            <div class="grid">
+
+                <!-- License plate -->
+                <div class="field">
+                    <label for="licensePlate">License plate</label>
+                    <input id="licensePlate" type="text" th:field="*{licensePlate}" readonly/>
+                </div>
+
+                <!-- Color -->
+                <div class="field">
+                    <label for="color">Color</label>
+                    <select id="color" th:field="*{color}" disabled>
+                        <option value="White">White</option>
+                        <option value="Black">Black</option>
+                        <option value="Silver">Silver</option>
+                        <option value="Gray">Gray</option>
+                        <option value="Blue">Blue</option>
+                        <option value="Red">Red</option>
+                        <option value="Green">Green</option>
+                        <option value="Yellow">Yellow</option>
+                        <option value="Brown">Brown</option>
+                        <option value="Orange">Orange</option>
+                    </select>
+                </div>
+
+                <!-- Brand  -->
+                <div class="field">
+                    <label for="brand">Brand name</label>
+                    <input id="brand" type="text" th:field="*{brand}" readonly/>
+                </div>
+
+                <!-- Model  -->
+                <div class="field">
+                    <label for="model">Model</label>
+                    <input id="model" type="text" th:field="*{model}" readonly/>
+                </div>
+
+                <!-- Production year  -->
+                <div class="field">
+                    <label for="productionYear">Production year</label>
+                    <input id="productionYear" type="number" th:field="*{productionYear}" readonly/>
+                </div>
+
+                <!-- No. of seats  -->
+                <div class="field">
+                    <label for="numberOfSeats">No. of seats</label>
+                    <input id="numberOfSeats" type="number" th:field="*{numberOfSeats}" readonly/>
+                </div>
+
+                <!-- Transmission -->
+                <div class="field grid-1">
+                    <label>Transmission</label>
+                    <div class="inline-options" id="transmissionGroup">
+                        <label class="chip" for="transmission-automatic">
+                            <input type="radio" id="transmission-automatic" th:field="*{transmissionType}"
+                                   value="Automatic" disabled/>
+                            Automatic
+                        </label>
+                        <label class="chip" for="transmission-manual">
+                            <input type="radio" id="transmission-manual" th:field="*{transmissionType}" value="Manual"
+                                   disabled/>
+                            Manual
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Fuel -->
+                <div class="field grid-1">
+                    <label>Fuel</label>
+                    <div class="inline-options" id="fuelGroup">
+                        <label class="chip" for="fuel-gasoline">
+                            <input type="radio" id="fuel-gasoline" th:field="*{fuelType}" value="Gasoline" disabled/>
+                            Gasoline
+                        </label>
+                        <label class="chip" for="fuel-diesel">
+                            <input type="radio" id="fuel-diesel" th:field="*{fuelType}" value="Diesel" disabled/>
+                            Diesel
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn btn-danger" onclick="cancelFlow()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="showStep(2)">Next</button>
+            </div>
+        </section>
+
+        <!-- STEP 2: Details -->
+        <section class="step" id="step-2" aria-hidden="true">
+            <h2 style="margin-top:0">Details</h2>
+
+            <div class="grid">
+                <!-- Mileage -->
+                <div class="field">
+                    <label for="mileage">Mileage <span class="error-text">*</span></label>
+                    <input id="mileage" type="number" min="0" step="0.1" th:field="*{mileage}" placeholder="e.g. 45000">
+                    <small class="hint">Total kilometers driven</small>
+                    <div class="error-text hidden" id="err-mileage">Mileage must be a non-negative number</div>
+                    <div class="error-text" th:if="${#fields.hasErrors('mileage')}" th:errors="*{mileage}"></div>
+                </div>
+
+                <!-- Fuel consumption -->
+                <div class="field">
+                    <label for="fuelConsumption">Fuel consumption <span class="error-text">*</span></label>
+                    <input id="fuelConsumption" type="number" min="0" step="0.1" th:field="*{fuelConsumption}"
+                           placeholder="e.g. 6.5">
+                    <small class="hint">Unit: liter/100km</small>
+                    <div class="error-text hidden" id="err-fuelConsumption">Fuel consumption must be a non-negative
+                        number
+                    </div>
+                    <div class="error-text" th:if="${#fields.hasErrors('fuelConsumption')}"
+                         th:errors="*{fuelConsumption}"></div>
+                </div>
+
+
+                <div class="field">
+                    <label for="addrCity">City/Province</label>
+                    <input id="addrCity" type="text" placeholder="e.g. Hanoi">
+                </div>
+                <div class="field">
+                    <label for="addrDistrict">District</label>
+                    <input id="addrDistrict" type="text" placeholder="e.g. Cau Giay">
+                </div>
+                <div class="field">
+                    <label for="addrWard">Ward</label>
+                    <input id="addrWard" type="text" placeholder="e.g. Dich Vong">
+                </div>
+                <div class="field">
+                    <label for="addrStreet">House number, Street</label>
+                    <input id="addrStreet" type="text" placeholder="e.g. 123 Tran Quoc Hoan">
+                </div>
+
+                <!-- Hidden: bind về server -->
+                <input type="hidden" id="address" th:field="*{address}">
+
+                <!-- Description -->
+                <div class="field grid-1">
+                    <label for="description">Description</label>
+                    <textarea id="description" rows="4" th:field="*{description}"
+                              placeholder="Describe your car..."></textarea>
+                    <div class="error-text" th:if="${#fields.hasErrors('description')}"
+                         th:errors="*{description}"></div>
+                </div>
+
+                <!-- Additional functions -->
+                <div class="grid-1">
+                    <h3 style="margin: 14px 0 6px;">Additional functions</h3>
+                    <div class="inline-options" id="functionsGroup">
+                        <label class="chip">
+                            <input type="checkbox" value="Bluetooth"
+                                   th:checked="${carForm.additionalFunctions != null and #strings.contains(carForm.additionalFunctions, 'Bluetooth')}">
+                            <span class="chip-text">Bluetooth</span>
+                        </label>
+                        <label class="chip">
+                            <input type="checkbox" value="GPS"
+                                   th:checked="${carForm.additionalFunctions != null and #strings.contains(carForm.additionalFunctions, 'GPS')}">
+                            <span class="chip-text">GPS</span>
+                        </label>
+                        <label class="chip">
+                            <input type="checkbox" value="Camera"
+                                   th:checked="${carForm.additionalFunctions != null and #strings.contains(carForm.additionalFunctions, 'Camera')}">
+                            <span class="chip-text">Camera</span>
+                        </label>
+                        <label class="chip">
+                            <input type="checkbox" value="Sun roof"
+                                   th:checked="${carForm.additionalFunctions != null and #strings.contains(carForm.additionalFunctions, 'Sun roof')}">
+                            <span class="chip-text">Sun roof</span>
+                        </label>
+                        <label class="chip">
+                            <input type="checkbox" value="Child lock"
+                                   th:checked="${carForm.additionalFunctions != null and #strings.contains(carForm.additionalFunctions, 'Child lock')}">
+                            <span class="chip-text">Child lock</span>
+                        </label>
+                        <label class="chip">
+                            <input type="checkbox" value="Child seat"
+                                   th:checked="${carForm.additionalFunctions != null and #strings.contains(carForm.additionalFunctions, 'Child seat')}">
+                            <span class="chip-text">Child seat</span>
+                        </label>
+                        <label class="chip">
+                            <input type="checkbox" value="DVD"
+                                   th:checked="${carForm.additionalFunctions != null and #strings.contains(carForm.additionalFunctions, 'DVD')}">
+                            <span class="chip-text">DVD</span>
+                        </label>
+                        <label class="chip">
+                            <input type="checkbox" value="USB"
+                                   th:checked="${carForm.additionalFunctions != null and #strings.contains(carForm.additionalFunctions, 'USB')}">
+                            <span class="chip-text">USB</span>
+                        </label>
+                    </div>
+
+                    <!-- Hidden CSV field to submit -->
+                    <input type="hidden" id="additionalFunctions" th:field="*{additionalFunctions}">
+                    <small class="hint">Selected functions will be saved as a comma-separated string</small>
+                </div>
+
+                <!-- Images -->
+                <input type="hidden" id="images" th:field="*{images}" value="/images/default-car.png">
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn" onclick="showStep(1)">Back</button>
+                <button type="button" class="btn btn-primary" onclick="onNextStep2()">Next</button>
+            </div>
+        </section>
+
+        <!-- STEP 3: Pricing -->
+        <section class="step" id="step-3" aria-hidden="true">
+            <h2 style="margin-top:0">Pricing</h2>
+
+            <div class="grid">
+                <!-- Base price -->
+                <div class="field">
+                    <label for="basePrice">Base price <span class="error-text">*</span></label>
+                    <input id="basePrice" type="number" min="0" step="1" th:field="*{basePrice}"
+                           placeholder="e.g. 500000">
+                    <small class="hint">Unit: USD/Day</small>
+                    <div class="error-text hidden" id="err-basePrice">Base price must be a positive number</div>
+                    <div class="error-text" th:if="${#fields.hasErrors('basePrice')}" th:errors="*{basePrice}"></div>
+                </div>
+
+                <!-- Reposit (deposit) -->
+                <div class="field">
+                    <label for="reposit">Reposit</label>
+                    <input id="reposit" type="number" min="0" step="1" th:field="*{reposit}"
+                           placeholder="e.g. 1000000">
+                    <small class="hint">Unit: USD</small>
+                    <div class="error-text hidden" id="err-reposit">Reposit must be a non-negative number</div>
+                    <div class="error-text" th:if="${#fields.hasErrors('reposit')}" th:errors="*{reposit}"></div>
+                </div>
+            </div>
+
+            <!-- Terms of use -->
+            <div class="grid-1">
+                <h3 style="margin: 14px 0 6px;">Terms of use</h3>
+                <div class="inline-options" id="termsGroup">
+                    <label class="chip"><input type="checkbox" value="No smoking"> No smoking</label>
+                    <label class="chip"><input type="checkbox" value="No pet"> No pet</label>
+                    <label class="chip"><input type="checkbox" value="No food in car"> No food in car</label>
+                    <label class="chip">
+                        <input type="checkbox" value="Other" id="termOtherToggle"> Other
+                    </label>
+                </div>
+
+                <!-- Other -->
+                <div class="field" id="otherTermField" style="margin-top:10px; display:none;">
+                    <label for="otherTerm">Other term</label>
+                    <input id="otherTerm" type="text" placeholder="Specify other term...">
+                </div>
+
+                <!-- Hidden field to bind to Car.termsOfUse -->
+                <input type="hidden" id="termsOfUse" th:field="*{termsOfUse}">
+                <small class="hint">Selected terms will be saved as a comma-separated string</small>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn" onclick="goToStep(2)">Back</button>
+                <button type="button" class="btn btn-danger" onclick="location.reload()">Discard</button>
+                <button type="button" class="btn btn-primary" onclick="onNextStep3()">Submit</button>
+
+            </div>
+        </section>
+
+    </form>
+</div>
+
+<script>
+    (function(){
+      if(window.__editCarInited)return;window.__editCarInited=true;
+      function qs(s){return document.querySelector(s);}
+      function qsa(s){return Array.from(document.querySelectorAll(s));}
+      function g(id){return document.getElementById(id);}
+      function gv(id){const el=g(id);return el&&el.value!=null?String(el.value).trim():'';}
+      function gs(id,v){const el=g(id);if(el)el.value=v||'';}
+      function sh(id){const el=g(id);if(el)el.classList.remove('hidden');}
+      function hd(id){const el=g(id);if(el)el.classList.add('hidden');}
+      function showStep(n){
+        qsa('.step').forEach(s=>s.classList.remove('active'));
+        const el=g('step-'+n);if(el)el.classList.add('active');
+        qsa('.step-pill').forEach(p=>p.classList.toggle('active',Number(p.dataset.step)===Number(n)));
+        if(Number(n)===2)onStep2Enter();
+        if(Number(n)===3)onStep3Enter();
+      }
+      window.showStep=showStep;
+      window.goToStep=showStep;
+
+      function prefillAddressFromHidden(){
+        const raw=gv('address');if(!raw){gs('addrStreet','');gs('addrWard','');gs('addrDistrict','');gs('addrCity','');return;}
+        const parts=raw.split(',').map(s=>s.trim()).filter(Boolean);
+        gs('addrStreet',parts[0]||'');gs('addrWard',parts[1]||'');gs('addrDistrict',parts[2]||'');gs('addrCity',parts[3]||'');
+      }
+      function collectAddressToHidden(){
+        const full=[gv('addrStreet'),gv('addrWard'),gv('addrDistrict'),gv('addrCity')].filter(Boolean).join(', ');
+        gs('address',full);
+      }
+      function prefillFunctionsFromCSV(){
+        const set=new Set((gv('additionalFunctions')||'').split(',').map(s=>s.trim()).filter(Boolean));
+        qsa('#functionsGroup input[type="checkbox"]').forEach(b=>{b.checked=set.has(b.value);});
+      }
+      function collectFunctionsToHidden(){
+        const selected=qsa('#functionsGroup input[type="checkbox"]:checked').map(i=>i.value).filter(Boolean);
+        gs('additionalFunctions',selected.join(', '));
+      }
+      function validateStep2(){
+        let ok=true;const mv=Number(g('mileage')?.value);const fv=Number(g('fuelConsumption')?.value);
+        if(Number.isNaN(mv)||mv<0){sh('err-mileage');ok=false;}else{hd('err-mileage');}
+        if(Number.isNaN(fv)||fv<0){sh('err-fuelConsumption');ok=false;}else{hd('err-fuelConsumption');}
+        return ok;
+      }
+      function onStep2Enter(){prefillAddressFromHidden();prefillFunctionsFromCSV();}
+      function onNextStep2(){if(!validateStep2())return;collectAddressToHidden();collectFunctionsToHidden();showStep(3);}
+      window.onNextStep2=onNextStep2;
+
+      function prefillTermsFromCSV(){
+        const tokens=(gv('termsOfUse')||'').split(',').map(s=>s.trim()).filter(Boolean);
+        const set=new Set(tokens);
+        qsa('#termsGroup input[type="checkbox"]').forEach(b=>{b.checked=set.has(b.value);});
+        const otherToggle=g('termOtherToggle');const hasOther=set.has('Other');if(otherToggle)otherToggle.checked=hasOther;
+        const known=new Set(['No smoking','No pet','No food in car','Other']);
+        const free=tokens.filter(t=>!known.has(t)).join(', ');
+        const otherInput=g('otherTerm');if(otherInput)otherInput.value=free;
+        const wrap=g('otherTermField');if(wrap)wrap.style.display=hasOther?'':'none';
+        if(otherToggle&&!otherToggle.__bound){
+          otherToggle.addEventListener('change',function(){
+            const w=g('otherTermField');if(w)w.style.display=otherToggle.checked?'':'none';
+            if(!otherToggle.checked)gs('otherTerm','');
+          });
+          otherToggle.__bound=true;
+        }
+      }
+      function collectTermsToHidden(){
+        const arr=qsa('#termsGroup input[type="checkbox"]:checked').map(i=>i.value).filter(Boolean);
+        const otherToggle=g('termOtherToggle');const otherText=gv('otherTerm');
+        if(otherToggle&&otherToggle.checked&&otherText)arr.push(otherText);
+        gs('termsOfUse',arr.join(', '));
+      }
+      function validateStep3(){
+        let ok=true;const b=Number(g('basePrice')?.value);const r=Number(g('reposit')?.value);
+        if(Number.isNaN(b)||b<=0){sh('err-basePrice');ok=false;}else{hd('err-basePrice');}
+        if(Number.isNaN(r)||r<0){sh('err-reposit');ok=false;}else{hd('err-reposit');}
+        return ok;
+      }
+      function onStep3Enter(){prefillTermsFromCSV();}
+      function onNextStep3(){if(!validateStep3())return;collectTermsToHidden();const form=qs('form');if(form)form.submit();}
+      window.onNextStep3=onNextStep3;
+
+      document.addEventListener('DOMContentLoaded',function(){
+        qsa('.step-pill').forEach(p=>p.addEventListener('click',function(){showStep(Number(p.dataset.step));}));
+        const s=Number(new URLSearchParams(window.location.search).get('step')||1);
+        showStep(s);
+      });
+    })();
+</script>
+</body>
+</html>
